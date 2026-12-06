@@ -1,5 +1,5 @@
 // Service Worker: macht die App offline nutzbar – inklusive aller Sprachaufnahmen (Spracherkennung braucht Internet).
-const CACHE = "magyar-v5";
+const CACHE = "magyar-v6";
 const FILES = ["./", "./index.html", "./styles.css", "./data.js", "./art.js", "./landmarks.js", "./legal.js", "./prep.js", "./app.js", "./audio/index.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./fonts/baloo2-latin.woff2", "./fonts/baloo2-latin-ext.woff2", "./images/emoji/index.js", "./images/kilim-band.svg", "./images/kilim-diamond.svg", "./images/flag-hu.svg", "./images/flag-de.svg", "./images/budapest-hero-800.jpg"];
 const LATER = Array.from({ length: 13 }, (_, i) => "./images/lm-" + String(i + 1).padStart(2, "0") + ".jpg").concat(["./images/budapest-hero.jpg"]);

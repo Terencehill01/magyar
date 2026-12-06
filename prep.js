@@ -278,6 +278,7 @@ function viewPrep(sub, arg) {
   if (sub === "cv") return viewCv();
   if (sub === "cvspeak") return viewCvSpeak();
   if (sub === "interview") return viewInterview();
+  if (sub === "talk") return viewTalk();
   if (sub === "dict") return viewDictation("dict");
   if (sub === "write") return viewDictation("cv");
   if (sub === "read") return arg != null && READINGS[+arg] ? viewReading(+arg) : viewReadList();
@@ -296,7 +297,8 @@ function viewPrep(sub, arg) {
     h("div", { class: "step-list" },
       row("#/prep/cv", "doc", PT.cv, PT.cvSub, hasCv ? "ausgefüllt" : ""),
       row("#/prep/cvspeak", "mic", "Lebenslauf sprechen", "Jeden Satz deines Lebenslaufs laut sagen"),
-      row("#/prep/interview", "chat", PT.interview, PT.interviewSub, st.interview ? st.interview + " %" : "")),
+      row("#/prep/interview", "chat", PT.interview, PT.interviewSub, st.interview ? st.interview + " %" : ""),
+      row("#/prep/talk", "star", PA.talk, PA.talkSub, st.talk ? st.talk + " %" : "")),
     h("h2", { class: "sec" }, "Schreiben & Lesen"),
     h("div", { class: "step-list" },
       row("#/prep/dict", "ear", PT.dict, PT.dictSub, st.dict ? st.dict + " %" : ""),
@@ -570,11 +572,13 @@ function viewHand() {
   let file = null;
   const fileInp = h("input", { type: "file", accept: "image/*", hidden: "", onchange: e => {
     file = e.target.files && e.target.files[0]; photo.innerHTML = "";
-    if (file) { photo.append(h("img", { src: URL.createObjectURL(file), alt: "Dein Foto" })); lensBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [file] })); }
+    if (file) { aiBtn.hidden = false; photo.append(h("img", { src: URL.createObjectURL(file), alt: "Dein Foto" })); lensBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [file] })); }
   } });
   const lensBtn = h("button", { class: "pill", hidden: "", onclick: async () => {
     try { await navigator.share({ files: [file], title: "Handschrift" }); } catch (e) {}
   } }, ico("next", 18), "Foto an Google Lens teilen");
+  const aiOut = h("div");
+  const aiBtn = h("button", { class: "cta", hidden: "", onclick: () => { if (!target) return toast(PA.err.bad); const box = h("div"); aiOut.innerHTML = ""; aiOut.append(box); aiGate(box, () => handAiCheck(file, target, aiOut)); } }, PA.handAi);
   const txt = h("textarea", { class: "inp area", rows: "4", placeholder: "Hier den von Google Lens erkannten Text einfügen …", spellcheck: "false" });
   const res = h("div");
   const pasteBtn = h("button", { class: "pill", onclick: async () => { try { txt.value = await navigator.clipboard.readText(); } catch (e) { toast("Bitte lange ins Feld tippen → Einfügen"); } } }, ico("doc", 18), "Einfügen");
@@ -596,6 +600,7 @@ function viewHand() {
     h("div", { class: "card" }, h("b", null, "1. Was schreibst du?"), choose, tgtBox),
     h("div", { class: "card" }, h("b", null, "2. Auf Papier schreiben und fotografieren"), h("p", { class: "small" }, "Gut lesbar, dunkler Stift, Blatt gerade halten."),
       h("div", { class: "row" }, h("button", { class: "pill", onclick: () => fileInp.click() }, ico("addhome", 18), "Foto machen"), lensBtn), fileInp, photo),
+    h("div", { class: "card" }, h("b", null, PA.handAi), h("p", { class: "small" }, PA.handAiTxt), aiBtn, aiOut),
     h("div", { class: "card" }, h("b", null, "3. Text erkennen lassen"),
       h("p", { class: "small" }, "„Foto an Google Lens teilen“ antippen (oder Google Lens öffnen und das Foto wählen) → „Text“ → „Alles auswählen“ → „Kopieren“. Zurück in die App und einfügen."),
       h("div", { class: "row" }, pasteBtn), txt, checkBtn),
@@ -631,4 +636,156 @@ function viewDocs() {
     list));
   upd();
   return wrap;
+}
+
+// ---------- KI-Hilfe (über den eigenen Server → Google Gemini) ----------
+// Deutsche App: Server magyar-beta, KI-Zugang mit eigenem Code (S.aiCode). Apps mit Einladungscode (BETA_URL) nutzen S.code.
+const AI_FALLBACK = "https://magyar-beta.pricaj-srpski.workers.dev";
+const PA = {
+  lang: "de",
+  talk: "Freies Gespräch mit dem KI-Konsul", talkSub: "Der Konsul fragt spontan nach – die KI korrigiert jede Antwort",
+  gateTitle: "KI-Zugang", gateText: "Für die KI-Übungen brauchst du einmalig einen Zugangscode. Du erzeugst ihn auf deiner Übersichtsseite (magyar-beta …/admin) unter „Einladung erstellen“ und trägst hier nur den Code ein (z. B. ABCD-1234).",
+  gateBtn: "Freischalten", gateBad: "Dieser Code passt nicht. Bitte prüfen.",
+  consentTitle: "Hinweis zur KI", consentText: "Für diese Übung schicke ich deine Antworten (und bei der Handschrift das Foto) zusammen mit deinem ungarischen Lebenslauf über unseren Server an Google Gemini zur Auswertung. Google kann die Eingaben bei der kostenlosen Stufe zur Verbesserung nutzen. Gespeichert wird bei uns nichts außer der Anzahl der Anfragen.",
+  consentOk: "Einverstanden", consentNo: "Lieber nicht",
+  thinking: "Der Konsul überlegt …", checking: "Die KI prüft …",
+  you: "Du", consul: "Konsul",
+  answer: "Deine Antwort auf Ungarisch", send: "Senden", typeHere: "… oder hier tippen",
+  correct: "Richtig!", better: "Besser so:", score: "Bewertung",
+  showTr: "Übersetzung", endBtn: "Gespräch beenden", talkDone: "Gespräch beendet",
+  talkLines: (n, avg) => [n + " Antworten bewertet · Durchschnitt " + avg + " von 10", "Lies die Korrekturen oben in Ruhe nach – genau diese Fehler übst du als Nächstes."],
+  err: { code: "Der KI-Zugang ist nicht (mehr) freigeschaltet.", nokey: "Die KI ist noch nicht eingerichtet (Schlüssel fehlt auf dem Server).", limit: "Für heute sind die KI-Anfragen aufgebraucht – morgen geht es weiter.", ai: "Die KI hat gerade nicht geantwortet. Bitte nochmal versuchen.", net: "Keine Verbindung zum Server. Internet prüfen und nochmal versuchen.", big: "Das Foto ist zu groß.", bad: "Die Anfrage war ungültig." },
+  retry: "Nochmal versuchen",
+  handAi: "Mit KI prüfen", handAiTxt: "Die KI liest deine Handschrift direkt vom Foto – ohne Google Lens.",
+  handRead: "So hat die KI deine Schrift gelesen:", handFix: "Korrigiert:", handLeg: "Lesbarkeit:",
+};
+const aiUrl = () => BETA_URL || AI_FALLBACK;
+const aiCode = () => BETA_URL ? S.code : S.aiCode;
+async function aiCall(task, data) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 45000);
+  try {
+    const r = await fetch(aiUrl() + "/ai", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
+      body: JSON.stringify(Object.assign({ code: aiCode(), device: DEVICE, lang: PA.lang, task }, data)) });
+    const j = await r.json().catch(() => ({ ok: false, reason: "ai" }));
+    return j;
+  } catch (e) { return { ok: false, reason: "net" }; } finally { clearTimeout(t); }
+}
+const aiErr = r => PA.err[(r && r.reason) || "ai"] || PA.err.ai;
+// Zugang + Einwilligung prüfen; ruft onReady() auf, sobald alles passt
+function aiGate(box, onReady) {
+  box.innerHTML = "";
+  if (!aiCode()) {
+    const inp = h("input", { class: "inp", placeholder: "ABCD-1234", autocapitalize: "characters", autocomplete: "off", spellcheck: "false" });
+    const msg = h("p", { class: "small" });
+    const btn = h("button", { class: "cta", onclick: async () => {
+      const code = inp.value.trim().toUpperCase(); if (!code) return;
+      btn.disabled = true; msg.textContent = "…";
+      try {
+        const r = await fetch(aiUrl() + "/activate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, device: DEVICE, platform: PLATFORM, build: APP_BUILD }) }).then(x => x.json());
+        if (r.ok) { S.aiCode = code; save(); return aiGate(box, onReady); }
+        msg.textContent = PA.gateBad;
+      } catch (e) { msg.textContent = PA.err.net; }
+      btn.disabled = false;
+    } }, PA.gateBtn);
+    box.append(h("div", { class: "card" }, h("b", null, PA.gateTitle), h("p", { class: "small" }, PA.gateText), inp, btn, msg));
+    return;
+  }
+  if (!S.aiOk) {
+    box.append(h("div", { class: "card" }, h("b", null, PA.consentTitle), h("p", { class: "small" }, PA.consentText),
+      h("button", { class: "cta", onclick: () => { S.aiOk = true; save(); aiGate(box, onReady); } }, PA.consentOk),
+      h("button", { class: "link", onclick: () => go("#/prep") }, PA.consentNo)));
+    return;
+  }
+  onReady();
+}
+function aiErrors(res) {
+  const list = (res && Array.isArray(res.errors) ? res.errors : []).filter(e => e && (e.wrong || e.right));
+  return list.length ? h("ul", { class: "ai-errs" }, list.slice(0, 6).map(e => h("li", null, h("s", null, e.wrong || ""), " → ", h("b", null, e.right || ""), e.why ? h("small", null, " · " + e.why) : null))) : null;
+}
+
+// ---------- Freies Gespräch mit dem KI-Konsul ----------
+function viewTalk() {
+  const L = shell("#/prep"); CUR_VOICE = voiceOf("konzul");
+  const gate = h("div", { class: "qarea" }); L.body.append(gate); L.foot.innerHTML = "";
+  aiGate(gate, () => { gate.remove(); start(); });
+  const cvTxt = cvSentences().map(x => x.hu).join(" ");
+  const hist = [], scores = [];
+  const chat = h("div", { class: "chat" });
+  const scrollDown = () => setTimeout(() => { const el = chat.lastChild; if (el) { el.style.scrollMarginBottom = ((L.foot.offsetHeight || 0) + 16) + "px"; el.scrollIntoView({ behavior: "smooth", block: "end" }); } }, 80);
+  function bubble(mine, text, extra) {
+    chat.append(h("div", { class: "msg " + (mine ? "me" : "them") }, svg(avatar(mine ? me() : "konzul", 44, "talk")),
+      h("div", { class: "msg-bub" }, h("small", null, mine ? PA.you : PA.consul), h("div", { class: "bub-sr" }, text, " ", mine ? null : speakBtn(text, "sm")), extra || null)));
+    scrollDown();
+  }
+  function waiting(txt) { L.foot.className = "lfoot"; L.foot.innerHTML = ""; L.foot.append(h("div", { class: "mic-status center" }, txt)); }
+  function failed(r, again) {
+    L.foot.className = "lfoot"; L.foot.innerHTML = "";
+    L.foot.append(h("div", { class: "small center" }, aiErr(r)), h("button", { class: "cta", onclick: again }, PA.retry));
+  }
+  async function turn(answer) {
+    waiting(answer ? PA.checking : PA.thinking);
+    const r = await aiCall("talk", { cv: cvTxt, history: hist, answer: answer || "" });
+    if (!r.ok || !r.res || !r.res.reply) return failed(r, () => turn(answer));
+    const res = r.res;
+    if (answer) {
+      hist.push({ r: "a", t: answer });
+      const sc = Math.max(0, Math.min(10, parseInt(res.score) || 0)); scores.push(sc);
+      const fb = res.ok ? h("div", { class: "ai-fb good" }, PA.correct, " · " + PA.score + " " + sc + "/10")
+        : h("div", { class: "ai-fb bad" }, h("div", null, PA.better), h("b", null, res.corrected || ""), aiErrors(res), h("small", null, PA.score + " " + sc + "/10"));
+      bubble(true, answer, fb);
+    }
+    hist.push({ r: "k", t: res.reply });
+    const tr = res.reply_tr && !strictOn() ? h("details", { class: "small" }, h("summary", null, PA.showTr), res.reply_tr) : null;
+    bubble(false, res.reply, tr); say(res.reply);
+    L.prog(Math.min(0.95, hist.length / 22));
+    if (res.end || scores.length >= 12) return done();
+    ask();
+  }
+  function ask() {
+    L.foot.className = "lfoot tall"; L.foot.innerHTML = "";
+    const inp = h("input", { class: "inp sm", placeholder: PA.typeHere, autocomplete: "off", spellcheck: "false" });
+    const send = () => { const v = inp.value.trim(); if (v) turn(v); };
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+    L.foot.append(h("div", { class: "reply" }, h("div", { class: "q-label" }, PA.answer),
+      micWidget([""], (s, heard) => { if (heard && heard.trim()) turn(heard.trim()); }, { noDiff: true }),
+      h("div", { class: "row" }, inp, h("button", { class: "pill", onclick: send }, PA.send)),
+      h("button", { class: "link", onclick: done }, PA.endBtn)));
+    scrollDown();
+  }
+  function done() {
+    const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length * 10) / 10 : 0;
+    const body = L.body, keep = chat;
+    prepFinish(L, PA.talkDone, Math.round(avg * 10), "talk", PA.talkLines(scores.length, avg));
+    body.append(h("div", { class: "page" }, keep));
+  }
+  function start() { L.body.append(h("div", { class: "scene-wrap small" }, svg(scene(20, S.gender))), chat); turn(""); }
+  return L.root;
+}
+
+// Foto verkleinern (max. 1400 px, JPEG) → Base64 ohne Präfix
+function photoB64(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+async function handAiCheck(file, target, out) {
+  out.innerHTML = ""; out.append(h("div", { class: "card" }, h("p", { class: "small" }, PA.checking)));
+  let img; try { img = await photoB64(file); } catch (e) { out.innerHTML = ""; return out.append(h("div", { class: "card" }, PA.err.bad)); }
+  const r = await aiCall("hand", { image: img, target: target || "" });
+  out.innerHTML = "";
+  if (!r.ok || !r.res) return out.append(h("div", { class: "card" }, h("p", null, aiErr(r))));
+  const res = r.res, card = h("div", { class: "card" });
+  card.append(h("b", null, PA.handRead), h("p", { class: "cv-hu" }, res.text || "–"));
+  if (target && res.text) card.append(wordCheckView(wordCheck(target, String(res.text).replace(/\s+/g, " ").trim(), true)));
+  if (!res.ok && res.corrected) card.append(h("b", null, PA.handFix), h("p", { class: "cv-hu" }, res.corrected));
+  const errs = aiErrors(res); if (errs) card.append(errs);
+  if (res.legible) card.append(h("p", { class: "small" }, PA.handLeg + " " + res.legible));
+  out.append(card);
 }

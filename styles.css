@@ -512,3 +512,9 @@ select.inp { appearance: auto; }
 .hand-photo img { width: 100%; border-radius: var(--r-md); border: 1.5px solid var(--line); }
 .card.doc.done { border-color: var(--success); background: var(--good-bg); }
 .qarea .de-mid { margin-bottom: 4px; }
+.ai-fb { margin-top: 6px; padding: 8px 10px; border-radius: var(--r-sm); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 4px; }
+.ai-fb.good { background: var(--good-bg); color: var(--success-d); font-weight: 700; }
+.ai-fb.bad { background: var(--bad-bg); color: var(--text); }
+.ai-errs { margin: 4px 0 0; padding-left: 18px; font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 3px; }
+.ai-errs s { color: var(--bad); } .ai-errs small { color: var(--muted); }
+.reply .row .inp.sm { flex: 1; min-width: 0; }
