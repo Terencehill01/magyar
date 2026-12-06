@@ -825,7 +825,7 @@ function viewHome() {
       h("div", { class: "next-meta" }, nt.m.title + " · " + STEP[nt.s][1] + " · ca. " + stepMinutes(nt.m, nt.s) + " Min."),
       h("button", { class: "cta big", onclick: () => go("#/m/" + nt.m.id + "/" + nt.s) }, anyProgress ? "Weitermachen" : "Jetzt starten"));
   } else {
-    card.append(h("div", { class: "next-title" }, "Du hast alle Module geschafft – čestitamo! Wiederhole deine Lieblingsthemen oder übe die Dialoge."));
+    card.append(h("div", { class: "next-title" }, "Du hast alle Module geschafft – gratulálok! Wiederhole deine Lieblingsthemen oder übe die Dialoge."));
   }
   card.append(h("div", { class: "prog-mini" },
     h("div", { class: "pm-row" }, h("span", null, "Station " + (curIdx + 1) + " von " + MODULES.length), h("span", null, pct + " % geschafft")),
@@ -1169,7 +1169,7 @@ function viewQuiz(m) {
         const v = inp.value.trim(); if (!v) return;
         const exact = norm(v) === norm(target), loose = strip(v) === strip(target), close = sim(v, target) >= 0.88;
         let extra = null;
-        if (!exact && loose) extra = "Achte auf č, ć, š, ž, đ.";
+        if (!exact && loose) extra = "Achte auf die Akzente (á, é, ő, ű …).";
         else if (!exact && close) extra = "Kleiner Tippfehler – zählt trotzdem.";
         inp.disabled = true; keys.remove(); say(target); result(exact || loose || close, exact ? null : target, extra);
       }, true);
@@ -1315,13 +1315,13 @@ function viewSettings() {
   const voiceTxt = NATIVE ? (NATIVE.voiceInfo ? NATIVE.voiceInfo() : "") : (voiceFor("sr") ? "Stimme: " + voiceFor("sr").name : "Keine ungarische Stimme gefunden.");
   wrap.append(h("div", { class: "page" },
     h("div", { class: "card" }, h("b", null, "Ich bin …"), avaBox, h("p", { class: "small" }, "Bestimmt deine Figur und die Stimme, die deine Antworten vorspricht. (Ungarisch kennt kein grammatisches Geschlecht – „ő“ heißt er und sie.)"),
-      radio("m", "ein Mann (bio sam, hteo bih)"), radio("f", "eine Frau (bila sam, htela bih)")),
+      radio("m", "ein Mann"), radio("f", "eine Frau")),
     h("div", { class: "card" }, h("b", null, "Sprechtempo der Stimme"),
       h("input", { type: "range", min: "0.5", max: "1.2", step: "0.05", value: S.rate, oninput: e => { S.rate = +e.target.value; save(); } }),
       h("div", { class: "row" }, h("button", { class: "pill", onclick: () => say("Jó napot kívánok! Hogy van? Köszönöm szépen.") }, ico("volume", 18), "Stimme testen")),
       recTxt ? h("p", { class: "small" }, h("b", null, recTxt)) : null,
       h("p", { class: "small" }, voiceTxt),
-      h("p", { class: "small" }, "Tipp: Android-Einstellungen → System → Sprache → Sprachausgabe → Google → Sprachdaten installieren → Ungarisch (sonst Kroatisch).")),
+      h("p", { class: "small" }, "Tipp: Android-Einstellungen → System → Sprache → Sprachausgabe → Google → Sprachdaten installieren → Ungarisch.")),
     h("div", { class: "card" },
       h("label", { class: "radio" }, h("input", { type: "checkbox", checked: S.laut ? "" : null, onchange: e => { S.laut = e.target.checked; save(); } }), "Aussprachehilfe in deutscher Lautschrift")),
     h("div", { class: "card" }, h("b", null, "Spracherkennung"), h("p", { class: "small" }, canListen ? "Verfügbar (braucht Internet)." : "Nicht verfügbar in diesem Browser.")),
