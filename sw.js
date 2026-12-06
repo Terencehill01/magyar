@@ -1,5 +1,5 @@
 // Service Worker: macht die App offline nutzbar – inklusive aller Sprachaufnahmen (Spracherkennung braucht Internet).
-const CACHE = "magyar-v2";
+const CACHE = "magyar-v3";
 const FILES = ["./", "./index.html", "./styles.css", "./data.js", "./art.js", "./landmarks.js", "./legal.js", "./app.js", "./audio/index.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./fonts/baloo2-latin.woff2", "./fonts/baloo2-latin-ext.woff2", "./images/emoji/index.js", "./images/kilim-band.svg", "./images/kilim-diamond.svg", "./images/flag-hu.svg", "./images/flag-de.svg", "./images/budapest-hero-800.jpg"];
 const LATER = Array.from({ length: 13 }, (_, i) => "./images/lm-" + String(i + 1).padStart(2, "0") + ".jpg").concat(["./images/budapest-hero.jpg"]);
@@ -37,7 +37,7 @@ self.addEventListener("message", e => { if (e.data === "warm") e.waitUntil ? e.w
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) {}
   e.waitUntil(self.registration.showNotification(d.title || "Beszélj magyarul", {
-    body: d.body || "Zeit für ein paar Minuten Serbisch!", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "erinnerung", lang: "de" }));
+    body: d.body || "Zeit für ein paar Minuten Ungarisch!", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "erinnerung", lang: "de" }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
