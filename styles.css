@@ -488,3 +488,27 @@ input[type=range] { width: 100%; accent-color: var(--primary); }
 }
 
 .code-inp { max-width: 260px; text-align: center; font-size: 22px; letter-spacing: .12em; text-transform: uppercase; }
+
+/* ---------- Konsulats-Training ---------- */
+.prep-entry { display: flex; align-items: center; gap: 12px; margin: 14px 16px 0; padding: 12px 14px; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); width: calc(100% - 32px); }
+.prep-entry .sr-txt { flex: 1; display: flex; flex-direction: column; } .prep-entry small { color: var(--muted); font-size: var(--fs-sm); }
+.prep-entry .cu-go { color: var(--primary); }
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); font-weight: 600; color: var(--text2); }
+.fld-in small { display: block; color: var(--muted); font-weight: 500; font-size: var(--fs-xs); margin: 2px 0; }
+.inp.sm { font-size: var(--fs-md); padding: 9px 12px; }
+.inp.in { background: var(--primary-soft); }
+.inp.area { font-size: var(--fs-md); resize: vertical; min-height: 84px; font-family: inherit; }
+select.inp { appearance: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: var(--fs-sm); font-weight: 600; color: var(--text2); }
+.chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.cv-title { font-weight: 800; font-size: var(--fs-lg); text-align: center; color: var(--primary-ink); }
+.cv-hu, .read-hu { font-size: var(--fs-md); line-height: 1.55; color: var(--text); margin: 6px 0; }
+.read-card { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 10px 14px; max-height: 42vh; overflow: auto; }
+.read-card summary { font-weight: 700; color: var(--primary-ink); cursor: pointer; }
+.wcheck { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.wc-line { font-size: var(--fs-md); line-height: 1.6; }
+.dw-ok { color: var(--success-d); } .dw-bad { color: var(--bad); text-decoration: line-through; } .dw-miss { color: var(--bad); font-weight: 700; text-decoration: underline; }
+.hand-photo img { width: 100%; border-radius: var(--r-md); border: 1.5px solid var(--line); }
+.card.doc.done { border-color: var(--success); background: var(--good-bg); }
+.qarea .de-mid { margin-bottom: 4px; }

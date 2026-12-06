@@ -750,7 +750,8 @@ function route() {
     CUR_VOICE = voiceOf(partnerOf(m.id));
     const view = { learn: viewLearn, quiz: viewQuiz, speak: viewSpeak, dialog: viewDialog }[p[2]] || viewModule;
     app.append(view(m));
-  } else if (p[0] === "free") app.append(viewFree());
+  } else if (p[0] === "prep") app.append(viewPrep(p[1], p[2]));
+  else if (p[0] === "free") app.append(viewFree());
   else if (p[0] === "settings") app.append(viewSettings());
   else app.append(viewHome());
 }
@@ -831,7 +832,9 @@ function viewHome() {
     h("div", { class: "pm-row" }, h("span", null, "Station " + (curIdx + 1) + " von " + MODULES.length), h("span", null, pct + " % geschafft")),
     h("div", { class: "pm-bar" }, h("div", { style: "width:" + Math.max(pct, 2) + "%" }))));
 
-  wrap.append(card, h("h2", { class: "sec path-title" }, "Dein Lernweg"));
+  wrap.append(card, h("button", { class: "prep-entry", onclick: () => go("#/prep") },
+    h("span", { class: "sr-ico" }, ico("shield", 22)), h("span", { class: "sr-txt" }, h("b", null, PT.hub), h("small", null, PT.hubSub)), h("span", { class: "cu-go" }, ico("next", 20))),
+    h("h2", { class: "sec path-title" }, "Dein Lernweg"));
 
   // Lernweg: erledigte Module schmal mit Häkchen · aktuelles Modul groß mit Bild · kommende schmal (das nächste mit Bild-Vorschau)
   const path = h("div", { class: "path" });
@@ -1171,7 +1174,8 @@ function viewQuiz(m) {
         let extra = null;
         if (!exact && loose) extra = "Achte auf die Akzente (á, é, ő, ű …).";
         else if (!exact && close) extra = "Kleiner Tippfehler – zählt trotzdem.";
-        inp.disabled = true; keys.remove(); say(target); result(exact || loose || close, exact ? null : target, extra);
+        if (S.strict && !exact) extra = "Prüfungsmodus: nur fehlerfrei zählt" + (loose ? " – Akzente prüfen (á, é, ő, ű …)." : ".");
+        inp.disabled = true; keys.remove(); say(target); result(S.strict ? exact : exact || loose || close, exact ? null : target, extra);
       }, true);
       inp.addEventListener("input", () => check.disabled = !inp.value.trim());
       inp.addEventListener("keydown", e => { if (e.key === "Enter" && !check.disabled) check.click(); });
@@ -1188,7 +1192,7 @@ function viewQuiz(m) {
           if (finished) return;
           if (s == null) { if (isTechErr(err)) { nb.hidden = false; } return; }
           tries++;
-          if (s >= PASS) { finished = true; result(true, null, "„" + t + "“"); }
+          if (s >= passMark()) { finished = true; result(true, null, "„" + t + "“"); }
           else if (tries >= 3) { finished = true; result(false, t); }
         }));
       if (!hide) setTimeout(() => say(t), 80);
