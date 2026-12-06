@@ -1,0 +1,13 @@
+{
+  "gesperrt": false,
+  "nachricht": {
+    "de": "Beszélj magyarul ist im Moment nicht verfügbar. Bitte versuche es später noch einmal.",
+    "en": "Beszélj magyarul is currently unavailable. Please try again later."
+  },
+  "mindestVersion": 1,
+  "updateNachricht": {
+    "de": "Bitte installiere die neueste Version von Beszélj magyarul, um weiterzulernen.",
+    "en": "Please install the latest version of Beszélj magyarul to continue."
+  },
+  "updateLink": ""
+}

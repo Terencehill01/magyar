@@ -1,0 +1,17 @@
+{
+  "name": "Beszélj magyarul – Sprich Ungarisch",
+  "short_name": "Beszélj magyarul",
+  "description": "Ungarisch lernen bis B2 für Deutschsprachige – mit Spracherkennung und Alltagsdialogen und Vorbereitung aufs Konsulatsgespräch.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3A7EA8",
+  "theme_color": "#3A7EA8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
